@@ -660,11 +660,13 @@ void Connection::applyScreenToDevice(Device *device)
         if (internalOutput && testScreenMatches(internalOutput)) {
             deviceOutput = internalOutput;
         }
-        // let's compare all screens for size
-        for (LogicalOutput *output : outputs) {
-            if (testScreenMatches(output)) {
-                deviceOutput = output;
-                break;
+        if (!deviceOutput) {
+            // let's compare all screens for size
+            for (LogicalOutput *output : outputs) {
+                if (testScreenMatches(output)) {
+                    deviceOutput = output;
+                    break;
+                }
             }
         }
         if (!deviceOutput) {
