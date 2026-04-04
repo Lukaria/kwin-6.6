@@ -29,6 +29,8 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDBusPendingReply>
+#include <QPainter>
+#include <QRasterWindow>
 #include <QSignalSpy>
 #include <QTest>
 
@@ -74,6 +76,7 @@ private Q_SLOTS:
     void testV3AutoCommit();
     void testSendRepeatInfo();
     void testSendRepeatInfoV10();
+    void testWindowNoIMActivation();
 
 private:
     void touchNow()
@@ -1008,6 +1011,73 @@ void InputMethodTest::testSendRepeatInfoV10()
     QVERIFY(keygrabRepeatSpy.wait());
 
     QVERIFY(!keyboardGrab->isKeyRepeatEnabled());
+}
+
+// An object that reports Qt::ImEnabled = true when queried, simulating a text field
+class IMAcceptingObject : public QObject
+{
+    Q_OBJECT
+
+protected:
+    bool event(QEvent *event) override
+    {
+        if (event->type() == QEvent::InputMethodQuery) {
+            auto *query = static_cast<QInputMethodQueryEvent *>(event);
+            if (query->queries() & Qt::ImEnabled) {
+                query->setValue(Qt::ImEnabled, true);
+            }
+            return true;
+        }
+        return QObject::event(event);
+    }
+};
+
+// An internal window whose focus object accepts input method
+class WindowWithIM : public QRasterWindow
+{
+    Q_OBJECT
+
+public:
+    WindowWithIM()
+        : QRasterWindow(nullptr)
+        , m_imObject(new IMAcceptingObject(this))
+    {
+    }
+
+    QObject *focusObject() const override
+    {
+        return m_imObject;
+    }
+
+private:
+    IMAcceptingObject *m_imObject;
+};
+
+// Verify that a window without input method support does not cause the input method to activate
+void InputMethodTest::testWindowNoIMActivation()
+{
+    QVERIFY(!kwinApp()->inputMethod()->isActive());
+
+    // Window without IM
+    QRasterWindow win;
+    win.setGeometry(0, 0, 200, 200);
+    win.show();
+    win.requestActivate();
+
+    QVERIFY(!kwinApp()->inputMethod()->isActive());
+
+    // Window with focused IM
+    WindowWithIM winWithIM;
+    winWithIM.setGeometry(0, 0, 200, 200);
+    winWithIM.show();
+    winWithIM.requestActivate();
+
+    QVERIFY(kwinApp()->inputMethod()->isActive());
+
+    // Switching back to the plain window should deactivate the IM again
+    win.requestActivate();
+
+    QVERIFY(!kwinApp()->inputMethod()->isActive());
 }
 
 WAYLANDTEST_MAIN(InputMethodTest)

@@ -31,7 +31,7 @@ InternalInputMethodContext::~InternalInputMethodContext()
 
 bool InternalInputMethodContext::isEnabled() const
 {
-    return QGuiApplication::focusObject() != nullptr;
+    return inputMethodAccepted();
 }
 
 QString InternalInputMethodContext::surroundingText() const
