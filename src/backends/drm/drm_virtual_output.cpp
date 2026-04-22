@@ -142,6 +142,7 @@ void DrmVirtualOutput::applyChanges(const OutputConfiguration &config)
 
     Q_EMIT changed();
 }
+
 bool DrmVirtualOutput::canResize() const
 {
     return true;
@@ -156,6 +157,7 @@ void DrmVirtualOutput::resize(const QSize &size)
     setState(next);
     Q_EMIT m_backend->outputsQueried();
 }
+
 }
 
 #include "moc_drm_virtual_output.cpp"
