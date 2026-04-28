@@ -94,6 +94,11 @@ bool DecorationBridge::hasPlugin()
     return !bridge->m_noPlugin && bridge->m_factory;
 }
 
+bool DecorationBridge::supportsShadows()
+{
+    return true; // FIXME
+}
+
 void DecorationBridge::init()
 {
     m_noPlugin = readNoPlugin();
@@ -229,13 +234,24 @@ std::unique_ptr<KDecoration3::DecorationSettingsPrivate> DecorationBridge::setti
 
 KDecoration3::Decoration *DecorationBridge::createDecoration(Window *window)
 {
+    return createDecoration(window, {
+                                        KDecoration3::Component::TitleBar,
+                                        KDecoration3::Component::DropShadow,
+                                    });
+}
+
+KDecoration3::Decoration *DecorationBridge::createDecoration(Window *window, const QSet<KDecoration3::Component> &components)
+{
     if (m_noPlugin) {
         return nullptr;
     }
     if (!m_factory) {
         return nullptr;
     }
-    QVariantMap args({{QStringLiteral("bridge"), QVariant::fromValue(this)}});
+    QVariantMap args({
+        {QStringLiteral("bridge"), QVariant::fromValue(this)},
+        {QStringLiteral("components"), QVariant::fromValue(components)},
+    });
 
     if (!m_theme.isEmpty()) {
         args.insert(QStringLiteral("theme"), m_theme);

@@ -11,12 +11,14 @@
 #include "kwin_export.h"
 #include <KDecoration3/Private/DecorationBridge>
 #include <QObject>
+#include <QSet>
 
 class KPluginFactory;
 namespace KDecoration3
 {
 
 class DecorationSettings;
+enum class Component;
 
 }
 
@@ -36,9 +38,11 @@ public:
     explicit DecorationBridge();
 
     static bool hasPlugin();
+    static bool supportsShadows();
 
     void init();
     KDecoration3::Decoration *createDecoration(Window *window);
+    KDecoration3::Decoration *createDecoration(Window *window, const QSet<KDecoration3::Component> &components);
 
     std::unique_ptr<KDecoration3::DecoratedWindowPrivate> createClient(KDecoration3::DecoratedWindow *client, KDecoration3::Decoration *decoration) override;
     std::unique_ptr<KDecoration3::DecorationSettingsPrivate> settings(KDecoration3::DecorationSettings *parent) override;
