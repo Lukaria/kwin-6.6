@@ -1072,6 +1072,10 @@ void X11Window::createDecoration(bool force)
 
 void X11Window::destroyDecoration()
 {
+    if (!decoration()) {
+        return;
+    }
+
     setDecoration(nullptr);
     updateShadow();
     updateFrameExtents();
