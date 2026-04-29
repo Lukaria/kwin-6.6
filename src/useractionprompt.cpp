@@ -54,6 +54,7 @@ void UserActionPrompt::start()
     KConfigGroup dontAgainGroup(&cfg, QStringLiteral("Notification Messages"));
     const QString dontAgainKey = QStringLiteral("altf3warning");
     if (!dontAgainGroup.readEntry(dontAgainKey, true)) {
+        Q_EMIT finished();
         return;
     }
 
