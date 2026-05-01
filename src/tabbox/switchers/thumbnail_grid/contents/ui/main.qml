@@ -217,6 +217,8 @@ KWin.TabBoxSwitcher {
                         thumbnailGridView.moveCurrentIndexUp();
                     } else if (event.key == Qt.Key_Down) {
                         thumbnailGridView.moveCurrentIndexDown();
+                    } else if (event.key == Qt.Key_Delete) {
+                        tabBox.model.close(index);
                     } else {
                         return;
                     }
